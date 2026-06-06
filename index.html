@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>故宫博物院</title>
+<style>
+  :root {
+    --red: #9d0e00;
+    --red-dark: #7a0b00;
+    --gold: #ad8959;
+    --gold-light: #cba572;
+    --bg: #fff;
+    --text: #333;
+    --text-light: #666;
+    --text-muted: #999;
+    --border: #e8e8e8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', 'Heiti SC', 'Noto Sans SC', Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.88) 100%),
+      url('images/紫禁城.jpg');
+    background-size: cover;
+    background-position: center 60%;
+    background-attachment: fixed;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== TOP NAV ===== */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 60px; background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    gap: 40px; font-size: 0.9rem; letter-spacing: 1px;
+  }
+  .topnav a {
+    color: var(--text); padding: 8px 0;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .topnav a:hover,
+  .topnav a.active { color: var(--red); border-bottom-color: var(--red); }
+
+  /* ===== HERO ===== */
+  .hero {
+    margin-top: 60px;
+    height: 460px;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.35) 100%),
+      url('images/太和殿.png');
+    background-size: cover; background-position: center;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .hero-content { text-align: center; color: #fff; }
+  .hero-content h1 {
+    font-size: 2.6rem; letter-spacing: 8px; font-weight: 400;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  .hero-content p {
+    margin-top: 8px; font-size: 0.85rem;
+    letter-spacing: 5px; opacity: 0.85;
+  }
+  .hero-links {
+    position: absolute; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 24px;
+  }
+  .hero-links a {
+    padding: 10px 28px; border: 1px solid rgba(255,255,255,0.6);
+    color: #fff; font-size: 0.8rem; letter-spacing: 2px;
+    border-radius: 2px; transition: all 0.3s;
+    backdrop-filter: blur(4px);
+  }
+  .hero-links a:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: #fff;
+  }
+  .hero-links a.primary {
+    background: var(--red); border-color: var(--red);
+  }
+  .hero-links a.primary:hover {
+    background: #b81000;
+  }
+
+  /* ===== SECTION ===== */
+  .section {
+    max-width: 1200px; margin: 0 auto;
+    padding: 64px 32px 40px;
+  }
+  .section-head {
+    text-align: center; margin-bottom: 40px;
+  }
+  .section-head h2 {
+    font-size: 1.6rem; letter-spacing: 4px;
+    color: #333; font-weight: 500;
+    position: relative; display: inline-block;
+  }
+  .section-head h2::after {
+    content: '';
+    display: block; width: 28px; height: 2px;
+    background: var(--red);
+    margin: 12px auto 0;
+  }
+
+  /* ===== CARD GRID ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .card-grid.col2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.col4 { grid-template-columns: repeat(4, 1fr); }
+
+  /* ===== CARD ===== */
+  .card {
+    background: rgba(255,255,255,0.78);
+    border-radius: 8px;
+    overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.06);
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 1px 4px rgba(0,0,0,0.04),
+      0 4px 16px rgba(0,0,0,0.03);
+    transition:
+      transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      border-color 0.45s ease,
+      background 0.45s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(157,14,0,0.12);
+    box-shadow:
+      0 2px 8px rgba(157,14,0,0.04),
+      0 8px 32px rgba(157,14,0,0.07),
+      0 16px 48px rgba(0,0,0,0.05);
+  }
+  .card .card-img {
+    height: 190px; background-size: cover;
+    background-position: center; position: relative;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .card:hover .card-img { transform: scale(1.04); }
+  .card .card-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.25) 100%);
+    opacity: 0; transition: opacity 0.45s ease;
+  }
+  .card:hover .card-img::after { opacity: 1; }
+  .card .card-body {
+    padding: 18px 20px 20px;
+    position: relative; z-index: 1;
+  }
+  .card .card-body h3 {
+    font-size: 0.95rem; font-weight: 500;
+    letter-spacing: 1px; margin-bottom: 2px;
+    transition: color 0.35s ease;
+  }
+  .card:hover .card-body h3 { color: var(--red); }
+  .card .card-body .en {
+    font-size: 0.68rem; color: #bbb;
+    letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .card .card-body .desc {
+    font-size: 0.78rem; color: #999; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card.featured { grid-column: span 2; }
+  .card.featured .card-img { height: 280px; }
+
+  /* ===== INFO CARDS (visit section) ===== */
+  .info-card {
+    background: rgba(255,255,255,0.78);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 8px; padding: 28px 24px;
+    text-align: center; cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 1px 4px rgba(0,0,0,0.04),
+      0 4px 16px rgba(0,0,0,0.03);
+    transition:
+      transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      border-color 0.45s ease,
+      background 0.45s ease;
+  }
+  .info-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(157,14,0,0.12);
+    box-shadow:
+      0 2px 8px rgba(157,14,0,0.04),
+      0 8px 32px rgba(157,14,0,0.07),
+      0 16px 48px rgba(0,0,0,0.05);
+  }
+  .info-card .icon {
+    font-size: 2rem; margin-bottom: 12px;
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .info-card:hover .icon { transform: scale(1.1); }
+  .info-card h4 {
+    font-size: 0.9rem; font-weight: 500;
+    letter-spacing: 1px; margin-bottom: 8px;
+    transition: color 0.35s ease;
+  }
+  .info-card:hover h4 { color: var(--red); }
+  .info-card p {
+    font-size: 0.75rem; color: #999; line-height: 1.8;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 999; display: flex; align-items: center;
+    justify-content: center;
+    opacity: 0; visibility: hidden; transition: all 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: rgba(255,255,255,0.94); border-radius: 10px;
+    width: min(660px, 92vw); max-height: 82vh;
+    overflow-y: auto;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow:
+      0 4px 24px rgba(0,0,0,0.08),
+      0 24px 72px rgba(157,14,0,0.06),
+      0 40px 100px rgba(0,0,0,0.12);
+    transform: translateY(24px) scale(0.96);
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                opacity 0.35s ease;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal .modal-img {
+    height: 240px; background-size: cover;
+    background-position: center;
+  }
+  .modal .modal-close {
+    position: sticky; top: 14px; float: right;
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid #ddd; background: #fff;
+    cursor: pointer; font-size: 0.9rem; margin-right: 14px;
+    z-index: 2; display: flex; align-items: center;
+    justify-content: center; transition: all 0.3s;
+  }
+  .modal .modal-close:hover { border-color: var(--red); color: var(--red); }
+  .modal .modal-body { padding: 24px 30px 32px; }
+  .modal .modal-body h2 {
+    font-size: 1.4rem; letter-spacing: 2px;
+    font-weight: 500; margin-bottom: 2px;
+  }
+  .modal .modal-body .modal-en {
+    font-size: 0.72rem; color: #bbb;
+    letter-spacing: 1px; margin-bottom: 18px;
+  }
+  .modal .modal-body p {
+    line-height: 2; color: #666; margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .modal .modal-body .info-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 20px; padding-top: 18px;
+    border-top: 1px solid #eee;
+  }
+  .modal .modal-body .info-row .item { text-align: center; }
+  .modal .modal-body .info-row .item .val {
+    font-size: 1.4rem; color: var(--red); font-weight: 500;
+  }
+  .modal .modal-body .info-row .item .lbl {
+    font-size: 0.66rem; color: #999; letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center; padding: 40px 24px;
+    background: #f8f8f8; border-top: 1px solid var(--border);
+    color: #999; font-size: 0.75rem; letter-spacing: 2px;
+    line-height: 2;
+  }
+
+  /* ===== REVEAL ===== */
+  .reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .reveal.on { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .topnav { gap: 20px; font-size: 0.78rem; }
+    .hero { height: 320px; }
+    .hero-content h1 { font-size: 1.8rem; letter-spacing: 4px; }
+    .hero-links { gap: 12px; }
+    .hero-links a { padding: 8px 18px; font-size: 0.7rem; }
+    .section { padding: 48px 16px 32px; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid.col4 { grid-template-columns: repeat(2, 1fr); }
+    .card.featured { grid-column: span 2; }
+  }
+  @media (max-width: 600px) {
+    .topnav { gap: 12px; font-size: 0.72rem; }
+    .hero { height: 260px; }
+    .hero-links { flex-direction: column; gap: 8px; bottom: 16px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .card-grid.col2,
+    .card-grid.col4 { grid-template-columns: 1fr; }
+    .card.featured { grid-column: span 1; }
+    .card.featured .card-img { height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="topnav" id="topnav">
+  <a href="#home" class="active">首页</a>
+  <a href="#buildings">建筑</a>
+  <a href="#treasures">文物</a>
+  <a href="#visit">参观</a>
+  <a href="https://www.dpm.org.cn/Home.html" target="_blank">官网</a>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <h1>故宫博物院</h1>
+    <p>THE PALACE MUSEUM</p>
+  </div>
+  <div class="hero-links">
+    <a href="https://pano.dpm.org.cn/" target="_blank" class="primary">全景故宫</a>
+    <a href="https://ticket.dpm.org.cn/" target="_blank">在线购票</a>
+    <a href="https://www.dpm.org.cn/shows.html" target="_blank">当前展览</a>
+  </div>
+</section>
+
+<!-- ===== 建筑瑰宝 ===== -->
+<section class="section" id="buildings">
+  <div class="section-head"><h2>建筑瑰宝</h2></div>
+  <div class="card-grid">
+    <div class="card featured reveal" data-modal="taihedian">
+      <div class="card-img" style="background-image:url('images/太和殿.png')"></div>
+      <div class="card-body">
+        <h3>太和殿 · 金銮殿</h3>
+        <p class="en">Hall of Supreme Harmony</p>
+        <p class="desc">故宫最大殿宇，中国现存最大木结构大殿，明清皇帝举行登基、大婚、命将出征等盛大典礼的场所。重檐庑殿顶，面阔十一间，代表中国古代建筑最高等级。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="jiaolou">
+      <div class="card-img" style="background-image:url('images/角楼.png')"></div>
+      <div class="card-body">
+        <h3>角楼</h3>
+        <p class="en">Corner Towers</p>
+        <p class="desc">紫禁城四隅各建角楼一座，九梁十八柱七十二脊，三重檐十字脊顶，鎏金宝顶玲珑剔透。</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-grid" style="margin-top:20px">
+    <div class="card reveal" data-modal="qianqinggong">
+      <div class="card-img" style="background-image:url('images/乾清宫.png')"></div>
+      <div class="card-body">
+        <h3>乾清宫</h3>
+        <p class="en">Palace of Heavenly Purity</p>
+        <p class="desc">内廷正殿，"正大光明"匾额高悬，明代及清初皇帝寝宫与日常理政之所。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="yuhuayuan">
+      <div class="card-img" style="background-image:url('images/御花园.png')"></div>
+      <div class="card-body">
+        <h3>御花园</h3>
+        <p class="en">Imperial Garden</p>
+        <p class="desc">中轴线北端，古柏参天奇石罗布，万春亭、千秋亭等二十余座建筑错落有致。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="wumen">
+      <div class="card-img" style="background-image:url('images/午门.png')"></div>
+      <div class="card-body">
+        <h3>午门</h3>
+        <p class="en">Meridian Gate</p>
+        <p class="desc">故宫正门，平面呈"凹"字形，明三暗五格局，紫禁城最高礼制建筑。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 珍藏文物 ===== -->
+<section class="section" id="treasures">
+  <div class="section-head"><h2>珍藏文物</h2></div>
+  <div class="card-grid">
+    <div class="card reveal" data-modal="ceramics">
+      <div class="card-img" style="background-image:url('images/陶瓷馆.png')"></div>
+      <div class="card-body">
+        <h3>陶瓷馆</h3>
+        <p class="en">Ceramics</p>
+        <p class="desc">35万余件陶瓷文物，宋五大名窑传世珍品，元青花明清官窑荟萃。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="paintings">
+      <div class="card-img" style="background-image:url('images/书画馆.png')"></div>
+      <div class="card-body">
+        <h3>书画馆</h3>
+        <p class="en">Paintings & Calligraphy</p>
+        <p class="desc">《清明上河图》《千里江山图》等国宝真迹，历代名家墨宝近15万件。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="clocks">
+      <div class="card-img" style="background-image:url('images/钟表馆.png')"></div>
+      <div class="card-body">
+        <h3>钟表馆</h3>
+        <p class="en">Clocks & Watches</p>
+        <p class="desc">18至19世纪英法瑞士宫廷钟表1500余件，机械人偶与音乐巧夺天工。</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-grid" style="margin-top:20px">
+    <div class="card reveal" data-modal="jade">
+      <div class="card-img" style="background-image:url('images/玉器馆.png')"></div>
+      <div class="card-body">
+        <h3>玉器馆</h3>
+        <p class="en">Jade Collection</p>
+        <p class="desc">"大禹治水图"玉山重约5吨，新石器至明清历代玉器3万件。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="bronze">
+      <div class="card-img" style="background-image:url('images/青铜器馆.png')"></div>
+      <div class="card-body">
+        <h3>青铜器馆</h3>
+        <p class="en">Bronze Collection</p>
+        <p class="desc">商周至秦汉礼乐器兵器约1万件，铭文丰富流传有序的国之重器。</p>
+      </div>
+    </div>
+    <div class="card reveal" data-modal="goldware">
+      <div class="card-img" style="background-image:url('images/金银器.png')"></div>
+      <div class="card-body">
+        <h3>金银器馆</h3>
+        <p class="en">Gold & Silver</p>
+        <p class="desc">"金瓯永固杯"等明清宫廷御用珍品，工艺登峰造极尽显皇家气派。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 参观信息 ===== -->
+<section class="section" id="visit">
+  <div class="section-head"><h2>参观服务</h2></div>
+  <div class="card-grid col4">
+    <div class="info-card reveal" data-modal="hours">
+      <div class="icon">🕐</div>
+      <h4>开放时间</h4>
+      <p>旺季 8:30 – 17:00<br>淡季 8:30 – 16:30<br>周一闭馆</p>
+    </div>
+    <div class="info-card reveal" data-modal="tickets">
+      <div class="icon">🎫</div>
+      <h4>门票预约</h4>
+      <p>旺季 60元 / 人<br>淡季 40元 / 人<br>需提前实名预约</p>
+    </div>
+    <div class="info-card reveal" data-modal="location">
+      <div class="icon">📍</div>
+      <h4>地址交通</h4>
+      <p>景山前街4号<br>地铁1号线天安门站<br>多条公交可达</p>
+    </div>
+    <div class="info-card reveal" data-modal="contact">
+      <div class="icon">📞</div>
+      <h4>联系我们</h4>
+      <p>010-85007421<br>www.dpm.org.cn<br>微信公众号：故宫博物院</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>故宫博物院 · THE PALACE MUSEUM</p>
+  <p style="opacity:0.5">北京市东城区景山前街4号</p>
+</footer>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-img" id="modalImg"></div>
+    <div class="modal-body">
+      <h2 id="modalTitle"></h2>
+      <p class="modal-en" id="modalEn"></p>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const M = {
+  taihedian: {
+    img: "url('images/太和殿.png')",
+    title:'太和殿 · 金銮殿', en:'Hall of Supreme Harmony',
+    html: `<p>太和殿俗称"金銮殿"，故宫外朝三大殿之首。始建于明永乐十八年（1420年），现存建筑为清康熙三十四年（1695年）重建。</p><p>殿面阔十一间、进深五间，重檐庑殿顶——中国古代建筑最高等级形式。殿内金砖墁地，七十二根巨柱支撑，正中九龙金漆宝座。明清皇帝登基、大婚、命将出征等盛大典礼均在此举行。</p>
+      <div class="info-row"><div class="item"><div class="val">2377㎡</div><div class="lbl">建筑面积</div></div><div class="item"><div class="val">11间</div><div class="lbl">面阔</div></div><div class="item"><div class="val">35.05m</div><div class="lbl">殿高</div></div></div>`
+  },
+  jiaolou: {
+    img: "url('images/角楼.png')",
+    title:'角楼', en:'Corner Towers',
+    html: `<p>紫禁城四隅各建角楼一座，用于瞭望防御。结构极为复杂——素有"九梁十八柱、七十二条脊"之说，三重檐十字脊顶，鎏金宝顶玲珑剔透。</p><p>从护城河边眺望角楼倒影，是北京最经典的城市画面。</p>
+      <div class="info-row"><div class="item"><div class="val">4座</div><div class="lbl">城角角楼</div></div><div class="item"><div class="val">明代</div><div class="lbl">始建年代</div></div><div class="item"><div class="val">十字脊</div><div class="lbl">屋顶形式</div></div></div>`
+  },
+  qianqinggong: {
+    img: "url('images/乾清宫.png')",
+    title:'乾清宫', en:'Palace of Heavenly Purity',
+    html: `<p>乾清宫为内廷后三宫之首，面阔九间，重檐庑殿顶。明代至清康熙年间为皇帝寝宫与日常理政之所。</p><p>殿内正中悬顺治帝御笔"正大光明"匾额。雍正移居养心殿后，转为召见大臣、接见使节及内廷典礼场所。</p>
+      <div class="info-row"><div class="item"><div class="val">1400㎡</div><div class="lbl">建筑面积</div></div><div class="item"><div class="val">9间</div><div class="lbl">面阔</div></div><div class="item"><div class="val">内廷</div><div class="lbl">位置</div></div></div>`
+  },
+  yuhuayuan: {
+    img: "url('images/御花园.png')",
+    title:'御花园', en:'Imperial Garden',
+    html: `<p>御花园位于紫禁城中轴线最北端，建于明永乐十八年（1420年）。园中古柏参天，奇石罗布，是明清帝后宫中主要游憩之地。</p><p>园内有万春亭、千秋亭、堆秀山、绛雪轩等二十余座建筑，布局对称而不失灵动，是中国古典宫廷园林的典范。</p>
+      <div class="info-row"><div class="item"><div class="val">1.2万㎡</div><div class="lbl">占地面积</div></div><div class="item"><div class="val">20+座</div><div class="lbl">亭台楼阁</div></div><div class="item"><div class="val">明代</div><div class="lbl">始建</div></div></div>`
+  },
+  wumen: {
+    img: "url('images/午门.png')",
+    title:'午门', en:'Meridian Gate',
+    html: `<p>午门是故宫正门，紫禁城最高礼制建筑。平面呈"凹"字形，正中三门外加左右掖门——"明三暗五"格局。城楼面阔九间，重檐庑殿顶，左右延伸出雁翅楼。</p><p>明清时期午门是颁朔典礼和献俘礼的场所，每逢重大庆典皇帝在此检阅仪仗。</p>
+      <div class="info-row"><div class="item"><div class="val">37.95m</div><div class="lbl">城台高度</div></div><div class="item"><div class="val">5阙</div><div class="lbl">门洞数量</div></div><div class="item"><div class="val">凹字形</div><div class="lbl">平面布局</div></div></div>`
+  },
+  ceramics: {
+    img: "url('images/陶瓷馆.png')",
+    title:'陶瓷馆', en:'Ceramics Collection',
+    html: `<p>故宫藏陶瓷文物35万余件，时间跨度从新石器时代至清代，涵盖中国陶瓷发展完整序列。</p><p>馆藏包括宋代汝、官、哥、定、钧五大名窑传世珍品，元青花、明清官窑瓷器等，规模与质量举世无双。</p>
+      <div class="info-row"><div class="item"><div class="val">35万+</div><div class="lbl">藏品数量</div></div><div class="item"><div class="val">新石器→清</div><div class="lbl">时间跨度</div></div><div class="item"><div class="val">五大名窑</div><div class="lbl">宋瓷精华</div></div></div>`
+  },
+  paintings: {
+    img: "url('images/书画馆.png')",
+    title:'书画馆', en:'Paintings & Calligraphy',
+    html: `<p>珍藏历代书法绘画近15万件。镇馆之宝包括北宋张择端《清明上河图》、王希孟《千里江山图》、顾恺之《洛神赋图》宋摹本。</p><p>另有王羲之、颜真卿、苏轼、米芾等历代书法大家墨宝，是中国书画艺术最权威的收藏机构。</p>
+      <div class="info-row"><div class="item"><div class="val">15万</div><div class="lbl">书画藏品</div></div><div class="item"><div class="val">国宝级</div><div class="lbl">大量珍品</div></div><div class="item"><div class="val">历代</div><div class="lbl">时间跨度</div></div></div>`
+  },
+  clocks: {
+    img: "url('images/钟表馆.png')",
+    title:'钟表馆', en:'Clock Collection',
+    html: `<p>收藏中外各式钟表1500余件，以18至19世纪英国、法国、瑞士制造的最为精美。这些钟表兼具计时、音乐与机械人偶表演功能。</p><p>每到整点造型各异的钟表奏响音乐、转动机关，展现了当时最顶尖的机械工艺水平。</p>
+      <div class="info-row"><div class="item"><div class="val">1500+</div><div class="lbl">藏品数量</div></div><div class="item"><div class="val">18-19C</div><div class="lbl">主要年代</div></div><div class="item"><div class="val">英法瑞</div><div class="lbl">主要来源</div></div></div>`
+  },
+  jade: {
+    img: "url('images/玉器馆.png')",
+    title:'玉器馆', en:'Jade Collection',
+    html: `<p>故宫藏玉约3万件，涵盖新石器时代至明清。最著名的是"大禹治水图"玉山——高224cm、重约5吨，以整块和田青玉雕成，为世界最大玉雕之一。</p><p>馆藏大量清代宫廷御制玉器，工艺精湛材质上乘，代表中国玉雕艺术最高成就。</p>
+      <div class="info-row"><div class="item"><div class="val">3万</div><div class="lbl">玉器藏品</div></div><div class="item"><div class="val">5吨</div><div class="lbl">最大玉雕</div></div><div class="item"><div class="val">和田玉</div><div class="lbl">主要材质</div></div></div>`
+  },
+  bronze: {
+    img: "url('images/青铜器馆.png')",
+    title:'青铜器馆', en:'Bronze Collection',
+    html: `<p>故宫藏历代青铜器约1万件，以商周至秦汉礼器、乐器、兵器为主。许多流传有序、铭文丰富，是研究中国古代历史文化的珍贵材料。</p><p>代表性藏品包括西周毛公鼎（铭文最长青铜器）、春秋莲鹤方壶等国之重器。</p>
+      <div class="info-row"><div class="item"><div class="val">1万+</div><div class="lbl">藏品数量</div></div><div class="item"><div class="val">商周→秦汉</div><div class="lbl">时代分布</div></div><div class="item"><div class="val">礼乐器</div><div class="lbl">主要类型</div></div></div>`
+  },
+  goldware: {
+    img: "url('images/金银器.png')",
+    title:'金银器馆', en:'Gold & Silver Ware',
+    html: `<p>故宫藏有大量明清宫廷御用金银器物和饰品，制作工艺精湛绝伦。代表性藏品"金瓯永固杯"是清代皇帝元旦开笔仪式专用的酒器。</p><p>这些金银器代表了当时手工艺的最高水平，体现了皇家的奢华品味与审美追求。</p>
+      <div class="info-row"><div class="item"><div class="val">明清</div><div class="lbl">主要时代</div></div><div class="item"><div class="val">宫廷御制</div><div class="lbl">来源</div></div><div class="item"><div class="val">金瓯永固杯</div><div class="lbl">代表藏品</div></div></div>`
+  },
+  hours: {
+    img: '', title:'开放时间', en:'Opening Hours',
+    html: '<p><strong>旺季（4月1日 – 10月31日）</strong><br>开放时间：8:30 – 17:00（16:00 停止入馆）</p><p><strong>淡季（11月1日 – 3月31日）</strong><br>开放时间：8:30 – 16:30（15:30 停止入馆）</p><p><strong>闭馆日：</strong>每周一闭馆（法定节假日除外）。</p>'
+  },
+  tickets: {
+    img: '', title:'门票预约', en:'Ticket Booking',
+    html: '<p><strong>门票价格</strong><br>旺季（4.1–10.31）：60元/人<br>淡季（11.1–3.31）：40元/人</p><p><strong>预约方式</strong><br>全部实行实名制预约购票。可通过故宫博物院官网、微信公众号"故宫博物院"提前预约。建议提前一周以上，旺季门票一票难求。</p>'
+  },
+  location: {
+    img: '', title:'地址交通', en:'Location & Transport',
+    html: '<p><strong>地址：</strong>北京市东城区景山前街4号</p><p><strong>地铁：</strong>1号线天安门东站 / 天安门西站，出站后步行经天安门城楼进入午门。</p><p><strong>公交：</strong>1路、2路、52路、82路等可到达天安门东站或天安门西站。</p>'
+  },
+  contact: {
+    img: '', title:'联系我们', en:'Contact Us',
+    html: '<p><strong>观众服务电话：</strong>010-85007421</p><p><strong>官方网站：</strong><a href="https://www.dpm.org.cn" target="_blank">www.dpm.org.cn</a></p><p><strong>微信公众号：</strong>搜索"故宫博物院"关注官方公众号，获取最新展讯与预约服务。</p>'
+  }
+};
+
+const overlay = document.getElementById('modalOverlay');
+const mImg = document.getElementById('modalImg');
+const mTitle = document.getElementById('modalTitle');
+const mEn = document.getElementById('modalEn');
+const mContent = document.getElementById('modalContent');
+
+function openModal(k) {
+  const d = M[k]; if (!d) return;
+  if (d.img) {
+    mImg.style.backgroundImage = d.img;
+    mImg.style.backgroundSize = 'cover';
+    mImg.style.backgroundPosition = 'center';
+  } else {
+    mImg.style.backgroundImage = 'linear-gradient(160deg,#f8f6f2,#e8e4dc)';
+    mImg.innerHTML = '<span style="font-size:3.5rem;display:flex;align-items:center;justify-content:center;height:100%">🏯</span>';
+  }
+  mTitle.textContent = d.title;
+  mEn.textContent = d.en;
+  mContent.innerHTML = d.html;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.card[data-modal], .info-card[data-modal]').forEach(c => {
+  c.addEventListener('click', () => openModal(c.dataset.modal));
+});
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Nav scroll
+const navLinks = document.querySelectorAll('.topnav a[href^="#"]');
+const sections = ['home','buildings','treasures','visit'];
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY + 120;
+  let active = 'home';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && sy >= el.offsetTop) active = id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + active);
+  });
+});
+
+navLinks.forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const el = document.getElementById(this.getAttribute('href').slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+document.querySelectorAll('.reveal').forEach(el => {
+  if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('on');
+});
+</script>
+</body>
+</html>
